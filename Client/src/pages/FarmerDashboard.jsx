@@ -26,7 +26,7 @@ import {
   FaTrash,
   FaUser,
 } from "react-icons/fa";
-import api, { BASE_URL, getErrorMessage } from "../utils/api";
+import api, { getErrorMessage, getImageUrl } from "../utils/api";
 import { clearAuth } from "../utils/auth";
 
 const buildCropFormData = (crop, imageFile) => {
@@ -368,7 +368,7 @@ export default function FarmerDashboard() {
               <div className="shrink-0">
                 {user.profileImage ? (
                   <img
-                    src={`${BASE_URL}${user.profileImage}`}
+                    src={getImageUrl(user.profileImage)}
                     alt={user.name}
                     className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-yellow-400 shadow-lg"
                   />
@@ -695,7 +695,7 @@ export default function FarmerDashboard() {
                         <div className="relative h-44 bg-lime-100">
                           {crop.cropImage ? (
                             <img
-                              src={`${BASE_URL}${crop.cropImage}`}
+                              src={getImageUrl(crop.cropImage)}
                               alt={crop.name}
                               className="w-full h-full object-cover"
                             />
@@ -1286,7 +1286,7 @@ export default function FarmerDashboard() {
                   <div className="relative">
                     {user.profileImage ? (
                       <img
-                        src={`${BASE_URL}${user.profileImage}`}
+                        src={getImageUrl(user.profileImage)}
                         alt={user.name}
                         className="w-44 h-48 rounded-2xl object-cover shadow-lg border-4 border-green-200"
                       />

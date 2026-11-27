@@ -19,7 +19,7 @@ import {
   FaUser,
   FaWallet,
 } from "react-icons/fa";
-import api, { BASE_URL, getErrorMessage } from "../utils/api";
+import api, { getErrorMessage, getImageUrl } from "../utils/api";
 import { clearAuth, getToken } from "../utils/auth";
 
 const FAVORITES_KEY = "agrizone_customer_favorites";
@@ -423,7 +423,7 @@ export default function CustomerDashboard() {
                           <div className="relative h-36 bg-lime-100">
                             {crop.cropImage ? (
                               <img
-                                src={`${BASE_URL}${crop.cropImage}`}
+                                src={getImageUrl(crop.cropImage)}
                                 alt={crop.name}
                                 className="w-full h-full object-cover"
                               />

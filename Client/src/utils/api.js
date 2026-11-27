@@ -1,8 +1,16 @@
 import axios from "axios";
 import { getToken } from "./auth";
 
-export const BASE_URL = "http://localhost:5000"; // backend root
+export const BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/+$/, ""); // backend root
 export const API_URL = `${BASE_URL}/api`;        // API base
+
+export const getImageUrl = (path) => {
+  if (!path) return "";
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${BASE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+};
 
 const api = axios.create({
   baseURL: API_URL,

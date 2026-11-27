@@ -21,7 +21,7 @@ import {
   FaTrash,
   FaUsers,
 } from "react-icons/fa";
-import api, { BASE_URL, getErrorMessage } from "../utils/api";
+import api, { getErrorMessage, getImageUrl } from "../utils/api";
 import { clearAuth, getUser } from "../utils/auth";
 
 const tabs = [
@@ -609,7 +609,7 @@ export default function AdminDashboard() {
                           <div className="flex items-start gap-3.5 min-w-0">
                             {u.profileImage ? (
                               <img
-                                src={`${BASE_URL}${u.profileImage}`}
+                                src={getImageUrl(u.profileImage)}
                                 alt={u.name}
                                 className="w-12 h-12 rounded-2xl object-cover border border-green-200 shrink-0"
                               />
@@ -757,7 +757,7 @@ export default function AdminDashboard() {
                         <div className="relative h-40 bg-lime-100">
                           {crop.cropImage ? (
                             <img
-                              src={`${BASE_URL}${crop.cropImage}`}
+                              src={getImageUrl(crop.cropImage)}
                               alt={crop.name}
                               className="w-full h-full object-cover"
                             />

@@ -1,7 +1,7 @@
 import express from "express";
 import { verifyToken } from "../middleware/auth.js";
 import { requireRole } from "../middleware/requireRole.js";
-import upload from "../middleware/upload.js";
+import upload, { saveUploadedImage } from "../middleware/upload.js";
 import User from "../models/User.js";
 
 const router = express.Router();
@@ -60,14 +60,16 @@ router.put("/me/profile-picture", upload.single("profileImage"), async (req, res
       return res.status(400).json({ message: "No file uploaded" });
     }
 
+    const imageUrl = await saveUploadedImage(req.file, "agrizone/profiles");
     const updatedUser = await User.findByIdAndUpdate(
       req.user._id,
-      { profileImage: `/uploads/${req.file.filename}` },
+      { profileImage: imageUrl },
       { new: true }
     ).select("-password");
 
     res.json(updatedUser);
   } catch (err) {
+    console.error("Upload profile picture error:", err);
     res.status(500).json({ message: "Error uploading profile picture" });
   }
 });

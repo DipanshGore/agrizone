@@ -20,7 +20,7 @@ import {
   FaTrash,
   FaUserTie,
 } from "react-icons/fa";
-import api, { BASE_URL, getErrorMessage } from "../utils/api";
+import api, { getErrorMessage, getImageUrl } from "../utils/api";
 import { getRole, getToken, getUser, isApproved } from "../utils/auth";
 import { loadRazorpayScript } from "../utils/razorpay";
 
@@ -597,7 +597,7 @@ export default function AgriStore() {
                   >
                     {crop.cropImage ? (
                       <img
-                        src={`${BASE_URL}${crop.cropImage}`}
+                        src={getImageUrl(crop.cropImage)}
                         alt={crop.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
@@ -753,7 +753,7 @@ export default function AgriStore() {
               <div className="relative h-60 bg-lime-100">
                 {quickViewCrop.cropImage ? (
                   <img
-                    src={`${BASE_URL}${quickViewCrop.cropImage}`}
+                    src={getImageUrl(quickViewCrop.cropImage)}
                     alt={quickViewCrop.name}
                     className="w-full h-full object-cover"
                   />

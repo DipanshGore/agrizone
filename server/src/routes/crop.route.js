@@ -1,7 +1,7 @@
 import express from "express";
 import mongoose from "mongoose";
 import Crop from "../models/Crop.js";
-import upload from "../middleware/upload.js";
+import upload, { saveUploadedImage } from "../middleware/upload.js";
 import { verifyToken } from "../middleware/auth.js";
 import { requireRole } from "../middleware/requireRole.js";
 
@@ -67,10 +67,14 @@ router.post("/", verifyToken, requireRole("farmer"), upload.single("cropImage"),
       return res.status(400).json({ message: "Name, quantity, and price are required" });
     }
 
+    const cropImage = req.file
+      ? await saveUploadedImage(req.file, "agrizone/crops")
+      : "";
+
     const newCrop = new Crop({
       ...fields,
       farmer: req.user._id,
-      cropImage: req.file ? `/uploads/${req.file.filename}` : "",
+      cropImage,
     });
 
     await newCrop.save();
@@ -89,7 +93,7 @@ router.put("/:id", verifyToken, requireRole("farmer"), upload.single("cropImage"
 
     const updateData = pickCropFields(req.body);
     if (req.file) {
-      updateData.cropImage = `/uploads/${req.file.filename}`;
+      updateData.cropImage = await saveUploadedImage(req.file, "agrizone/crops");
     }
 
     const updatedCrop = await Crop.findByIdAndUpdate(
