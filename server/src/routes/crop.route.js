@@ -1,57 +1,120 @@
 import express from "express";
+import mongoose from "mongoose";
 import Crop from "../models/Crop.js";
 import upload from "../middleware/upload.js";
-import { verifyToken } from "../middleware/auth.js"; // ✅ Import
+import { verifyToken } from "../middleware/auth.js";
+import { requireRole } from "../middleware/requireRole.js";
 
 const router = express.Router();
 
-// 📌 Get all crops
+const pickCropFields = (body) => {
+  const data = {};
+  if (body.name !== undefined) data.name = String(body.name).trim();
+  if (body.category !== undefined) data.category = String(body.category).trim();
+  if (body.quantity !== undefined && body.quantity !== "") data.quantity = Number(body.quantity);
+  if (body.price !== undefined && body.price !== "") data.price = Number(body.price);
+  if (body.description !== undefined) data.description = String(body.description).trim();
+  return data;
+};
+
+const findCropWithOwnership = async (req, res, { allowAdmin = false } = {}) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    res.status(400).json({ message: "Invalid crop ID" });
+    return null;
+  }
+
+  const crop = await Crop.findById(req.params.id);
+  if (!crop) {
+    res.status(404).json({ message: "Crop not found" });
+    return null;
+  }
+
+  const isOwner = crop.farmer?.toString() === req.user._id.toString();
+  const isAdmin = allowAdmin && req.user.role === "admin";
+  if (!isOwner && !isAdmin) {
+    res.status(403).json({ message: "Forbidden: you do not own this crop" });
+    return null;
+  }
+
+  return crop;
+};
+
+// Get all crops (public store listing)
 router.get("/", async (req, res) => {
   try {
-    const crops = await Crop.find();
+    const crops = await Crop.find().populate("farmer", "name farmerDetails.location");
     res.json(crops);
   } catch (err) {
-    res.status(500).json({ msg: "Server error" });
+    res.status(500).json({ message: "Server error" });
   }
 });
 
-// 📌 Add new crop (with optional image, only logged-in farmer)
-router.post("/", verifyToken, upload.single("cropImage"), async (req, res) => {
+// Get logged-in farmer's own crops
+router.get("/my", verifyToken, requireRole("farmer"), async (req, res) => {
   try {
+    const crops = await Crop.find({ farmer: req.user._id });
+    res.json(crops);
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// Add new crop (only logged-in farmer)
+router.post("/", verifyToken, requireRole("farmer"), upload.single("cropImage"), async (req, res) => {
+  try {
+    const fields = pickCropFields(req.body);
+    if (!fields.name || Number.isNaN(fields.quantity) || Number.isNaN(fields.price)) {
+      return res.status(400).json({ message: "Name, quantity, and price are required" });
+    }
+
     const newCrop = new Crop({
-      ...req.body,
-      farmer: req.user._id, // 👨‍🌾 link crop to logged-in farmer
+      ...fields,
+      farmer: req.user._id,
       cropImage: req.file ? `/uploads/${req.file.filename}` : "",
     });
 
     await newCrop.save();
-    res.json(newCrop);
+    res.status(201).json(newCrop);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ msg: "Error adding crop" });
+    console.error("Add crop error:", err);
+    res.status(500).json({ message: "Error adding crop" });
   }
 });
 
-// 📌 Update crop (farmer can update their crop)
-router.put("/:id", verifyToken, upload.single("cropImage"), async (req, res) => {
+// Update crop (owner farmer only)
+router.put("/:id", verifyToken, requireRole("farmer"), upload.single("cropImage"), async (req, res) => {
   try {
-    const updateData = { ...req.body };
-    if (req.file) updateData.cropImage = `/uploads/${req.file.filename}`;
+    const crop = await findCropWithOwnership(req, res);
+    if (!crop) return;
 
-    const updatedCrop = await Crop.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    const updateData = pickCropFields(req.body);
+    if (req.file) {
+      updateData.cropImage = `/uploads/${req.file.filename}`;
+    }
+
+    const updatedCrop = await Crop.findByIdAndUpdate(
+      crop._id,
+      { $set: updateData },
+      { new: true, runValidators: true }
+    );
     res.json(updatedCrop);
   } catch (err) {
-    res.status(500).json({ msg: "Error updating crop" });
+    console.error("Update crop error:", err);
+    res.status(500).json({ message: "Error updating crop" });
   }
 });
 
-// 📌 Delete crop
-router.delete("/:id", verifyToken, async (req, res) => {
+// Delete crop (owner farmer or admin)
+router.delete("/:id", verifyToken, requireRole("farmer", "admin"), async (req, res) => {
   try {
-    await Crop.findByIdAndDelete(req.params.id);
-    res.json({ msg: "Crop deleted" });
+    const crop = await findCropWithOwnership(req, res, { allowAdmin: true });
+    if (!crop) return;
+
+    await crop.deleteOne();
+    res.json({ message: "Crop deleted" });
   } catch (err) {
-    res.status(500).json({ msg: "Server error" });
+    console.error("Delete crop error:", err);
+    res.status(500).json({ message: "Server error" });
   }
 });
 

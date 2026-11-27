@@ -15,4 +15,10 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+export const getErrorMessage = (err, fallback = "Something went wrong") =>
+  err?.response?.data?.message ||
+  err?.response?.data?.msg ||
+  err?.response?.data?.error ||
+  fallback;
+
 export default api;
