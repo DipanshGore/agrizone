@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AnimatePresence,
@@ -18,7 +18,9 @@ import {
   FaStar,
   FaTint,
 } from "react-icons/fa";
-import video from "../assets/Agriculture.mp4";
+import videoWebm from "../assets/Agriculture.webm";
+import videoMp4 from "../assets/Agriculture-hero.mp4";
+import videoPoster from "../assets/Agriculture-poster.jpg";
 import Footer from "../components/Footer";
 import { getRole, getToken } from "../utils/auth";
 
@@ -203,6 +205,8 @@ const Home = () => {
   const role = getRole();
   const isLoggedIn = Boolean(token && VALID_ROLES.includes(role));
 
+  const videoRef = useRef(null);
+  const [videoPlaying, setVideoPlaying] = useState(false);
   const [seasonKey, setSeasonKey] = useState("kharif");
   const [selectedCropIdx, setSelectedCropIdx] = useState(0);
   const [acres, setAcres] = useState(2);
@@ -213,6 +217,17 @@ const Home = () => {
   const estimatedYield = acres * activeCrop.yieldKgPerAcre;
   const estimatedRevenue = estimatedYield * activeCrop.pricePerKg;
   const activeJourney = journeys[journeyRole];
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.defaultMuted = true;
+    el.muted = true;
+    const playPromise = el.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => setVideoPlaying(false));
+    }
+  }, []);
 
   const handleSeasonChange = (key) => {
     setSeasonKey(key);
@@ -324,13 +339,35 @@ const Home = () => {
           >
             <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-green-950 aspect-video max-w-xl mx-auto">
               <video
-                src={video}
+                ref={videoRef}
+                poster={videoPoster}
                 autoPlay
                 loop
                 muted
                 playsInline
+                preload="auto"
+                onPlaying={() => setVideoPlaying(true)}
+                onPause={() => setVideoPlaying(false)}
                 className="w-full h-full object-cover"
-              />
+              >
+                <source src={videoWebm} type="video/webm" />
+                <source src={videoMp4} type="video/mp4" />
+              </video>
+              {!videoPlaying && (
+                <button
+                  type="button"
+                  aria-label="Play farm video"
+                  onClick={() => {
+                    const el = videoRef.current;
+                    if (!el) return;
+                    el.muted = true;
+                    el.play().catch(() => {});
+                  }}
+                  className="absolute inset-0 m-auto w-14 h-14 rounded-full bg-green-950/75 hover:bg-green-900/90 text-yellow-400 flex items-center justify-center shadow-xl border border-white/25 transition cursor-pointer"
+                >
+                  <FaPlayCircle className="text-3xl" />
+                </button>
+              )}
               <Motion.div
                 animate={{ y: [0, -5, 0] }}
                 transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
