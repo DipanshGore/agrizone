@@ -53,3 +53,111 @@
   content: "";
   animation: typing-dots 1.5s steps(3, end) infinite;
 }
+
+@keyframes agriOrbitCw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes agriOrbitCcw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes agriRipple {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.26);
+    opacity: 0;
+  }
+}
+
+@keyframes agriSproutSway {
+  0%,
+  100% {
+    transform: rotate(-5deg) scale(0.97);
+  }
+  50% {
+    transform: rotate(5deg) scale(1.04);
+  }
+}
+
+@keyframes agriSunPulse {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes agriSparkleFloat {
+  0%,
+  100% {
+    transform: translateY(0px) scale(0.9);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateY(-7px) scale(1.15);
+    opacity: 1;
+  }
+}
+
+@keyframes agriLoaderBar {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.agri-orbit-cw {
+  animation: agriOrbitCw 7s linear infinite;
+}
+
+.agri-orbit-ccw {
+  animation: agriOrbitCcw 3.6s linear infinite;
+}
+
+.agri-ripple-ring {
+  animation: agriRipple 2.2s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+
+.agri-ripple-delay {
+  animation-delay: 1.1s;
+}
+
+.agri-sprout-sway {
+  animation: agriSproutSway 2.4s ease-in-out infinite;
+}
+
+.agri-sun-pulse {
+  animation: agriSunPulse 2.4s ease-in-out infinite;
+}
+
+.agri-sparkle-float {
+  animation: agriSparkleFloat 2.6s ease-in-out infinite;
+}
+
+.agri-sparkle-delay {
+  animation-delay: 1.2s;
+}
+
+.agri-loader-bar {
+  animation: agriLoaderBar 1.45s ease-in-out infinite;
+}
